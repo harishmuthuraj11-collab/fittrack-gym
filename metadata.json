@@ -1,0 +1,6 @@
+{
+  "name": "FitTrack Gym & Personal Training Studio",
+  "description": "Boutique fitness studio in Coimbatore offering group classes, 1-on-1 personal training, nutrition coaching, and a free 7-day gym trial.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
