@@ -1,4 +1,4 @@
-import type { ClassCategory, ClassSession, DayOfWeek } from '../types/fittrack.ts';
+import type { ClassCategory, ClassSession, DayOfWeek, SessionPeriod } from '../types/fittrack.ts';
 
 export const DAYS_OF_WEEK: DayOfWeek[] = [
   'Monday',
@@ -7,13 +7,13 @@ export const DAYS_OF_WEEK: DayOfWeek[] = [
   'Thursday',
   'Friday',
   'Saturday',
-  'Sunday',
 ];
 
 export interface ScheduleFilterOptions {
   day: DayOfWeek | 'All';
   branchId: string;
   category: ClassCategory | 'All';
+  period?: SessionPeriod | 'All';
 }
 
 export function filterClassSessions(
@@ -30,6 +30,9 @@ export function filterClassSessions(
     if (filters.category !== 'All' && session.category !== filters.category) {
       return false;
     }
+    if (filters.period && filters.period !== 'All' && session.period !== filters.period) {
+      return false;
+    }
     return true;
   });
 }
@@ -44,7 +47,6 @@ export function groupSessionsByDay(
     Thursday: [],
     Friday: [],
     Saturday: [],
-    Sunday: [],
   };
 
   for (const session of sessions) {

@@ -1,34 +1,36 @@
 import { useMemo, useState } from 'react';
-import { CalendarCheck, Clock, Info, MapPin, RotateCcw, User } from 'lucide-react';
+import { CalendarCheck, Clock, Info, MapPin, RotateCcw, Sun, Sunset, User } from 'lucide-react';
 import {
   CLASS_CATEGORIES,
-  GYM_LOCATIONS,
   SAMPLE_CLASS_SCHEDULE,
-} from '../data/fittrackData.ts';
-import type { ClassCategory, DayOfWeek, PageRoute } from '../types/fittrack.ts';
+} from '@/data/fittrackData.ts';
+import type { ClassCategory, DayOfWeek, PageRoute, SessionPeriod } from '@/types/fittrack.ts';
 import {
   DAYS_OF_WEEK,
   filterClassSessions,
   groupSessionsByDay,
-} from '../utils/schedule.ts';
+} from '@/utils/schedule.ts';
 
 interface SchedulePageProps {
   onNavigate: (path: PageRoute, query?: string) => void;
+  onOpenBookModal: (program?: string) => void;
 }
 
-export function SchedulePage({ onNavigate }: SchedulePageProps) {
-  const [selectedBranch, setSelectedBranch] = useState<string>('all');
+export function SchedulePage({ onOpenBookModal }: SchedulePageProps) {
+  const [selectedDay, setSelectedDay] = useState<DayOfWeek | 'All'>('All');
+  const [selectedPeriod, setSelectedPeriod] = useState<SessionPeriod | 'All'>('All');
   const [selectedCategory, setSelectedCategory] = useState<ClassCategory | 'All'>('All');
   const [mobileDay, setMobileDay] = useState<DayOfWeek>('Monday');
 
   const filteredSessions = useMemo(
     () =>
       filterClassSessions(SAMPLE_CLASS_SCHEDULE, {
-        day: 'All',
-        branchId: selectedBranch,
+        day: selectedDay,
+        branchId: 'all',
         category: selectedCategory,
+        period: selectedPeriod,
       }),
-    [selectedBranch, selectedCategory]
+    [selectedDay, selectedPeriod, selectedCategory]
   );
 
   const groupedByDay = useMemo(
@@ -39,142 +41,135 @@ export function SchedulePage({ onNavigate }: SchedulePageProps) {
   const mobileDaySessions = groupedByDay[mobileDay];
 
   const resetFilters = () => {
-    setSelectedBranch('all');
+    setSelectedDay('All');
+    setSelectedPeriod('All');
     setSelectedCategory('All');
   };
 
-  const bookSession = (className: string, branchName: string) => {
-    const query = `?program=${encodeURIComponent(className)}&location=${encodeURIComponent(branchName)}`;
-    onNavigate('/book-trial', query);
-  };
-
   return (
-    <div className="bg-[#0D0D0D] py-12 sm:py-16">
+    <div className="bg-[#101010] py-12 sm:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#FF8500]">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#FF8A00]">
               Weekly Timetable
             </p>
-            <h1 className="mt-2 font-display text-4xl font-bold tracking-tight text-[#F5F5F5] sm:text-5xl">
-              Class Schedule (Monday – Sunday)
+            <h1 className="mt-2 font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">
+              Class Schedule (Monday – Saturday)
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-[#BDBDBD] sm:text-base">
-              Check group class times between meetings and filter by FitTrack studio branch or
-              training category.
+              Browse morning and evening studio sessions across Monday to Saturday. Operating
+              hours: 06:00 AM – 10:00 PM.
             </p>
           </div>
 
           <button
             type="button"
-            onClick={() => onNavigate('/book-trial')}
-            className="inline-flex min-h-[46px] items-center justify-center gap-2 self-start rounded-full bg-[#FF8500] px-6 py-2.5 text-sm font-bold text-[#0D0D0D] hover:bg-[#FFAA00] lg:self-auto cursor-pointer"
+            onClick={() => onOpenBookModal()}
+            className="inline-flex min-h-[46px] items-center justify-center gap-2 self-start rounded-full bg-gradient-to-r from-[#FF5722] to-[#FF8A00] px-6 py-2.5 text-sm font-bold text-white hover:brightness-110 lg:self-auto cursor-pointer"
           >
             <CalendarCheck className="h-4 w-4" aria-hidden="true" />
-            <span>Book Free 7-Day Trial</span>
+            <span>Book Free Trial</span>
           </button>
         </div>
 
-        {/* Clearly marked Sample Data Notice */}
-        <div className="mt-6 flex items-start gap-3 rounded-xl border border-[#303030] bg-[#171717] p-4 text-xs leading-relaxed text-[#BDBDBD]">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#FFAA00]" aria-hidden="true" />
+        {/* Editable Sample Notice */}
+        <div className="mt-6 flex items-start gap-3 rounded-xl border border-[#333333] bg-[#181818] p-4 text-xs leading-relaxed text-[#BDBDBD]">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#FF8A00]" aria-hidden="true" />
           <span>
-            <strong className="text-[#F5F5F5]">Sample Timetable Notice:</strong> The sessions
-            below represent sample weekly schedule data until FitTrack confirms final branch
-            timings. Click any class to book your trial or enquire.
+            <strong className="text-white">Editable Timetable Placeholders:</strong> Session
+            times and coach assignments below are editable placeholders until FitTrack confirms
+            final class timings. Click any session to reserve a trial slot.
           </span>
         </div>
 
-        {/* Location & Class Type Filters */}
-        <div className="mt-6 grid grid-cols-1 gap-4 rounded-2xl border border-[#303030] bg-[#171717] p-4 sm:p-5 md:grid-cols-12 md:items-end">
-          <div className="md:col-span-5">
-            <label
-              htmlFor="schedule-location-filter"
-              className="block text-xs font-semibold uppercase tracking-wider text-[#BDBDBD]"
-            >
-              Filter by Gym Location
-            </label>
-            <select
-              id="schedule-location-filter"
-              value={selectedBranch}
-              onChange={(e) => setSelectedBranch(e.target.value)}
-              className="mt-2 min-h-[44px] w-full rounded-lg border border-[#303030] bg-[#0D0D0D] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#FF8500] focus:outline-none"
-            >
-              <option value="all">All FitTrack Locations</option>
-              {GYM_LOCATIONS.map((loc) => (
-                <option key={loc.id} value={loc.id}>
-                  {loc.name}
-                </option>
-              ))}
-            </select>
-          </div>
+        {/* Interactive Day, Morning/Evening & Class Type Filters */}
+        <div className="mt-6 space-y-4 rounded-2xl border border-[#333333] bg-[#181818] p-4 sm:p-5">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-end">
+            <div className="md:col-span-4">
+              <label
+                htmlFor="schedule-day-filter"
+                className="block text-xs font-semibold uppercase tracking-wider text-[#BDBDBD]"
+              >
+                Select Day (Mon – Sat)
+              </label>
+              <select
+                id="schedule-day-filter"
+                value={selectedDay}
+                onChange={(e) => setSelectedDay(e.target.value as DayOfWeek | 'All')}
+                className="mt-2 min-h-[44px] w-full rounded-lg border border-[#333333] bg-[#101010] px-3 py-2 text-sm text-white focus:border-[#FF5722] focus:outline-none"
+              >
+                <option value="All">All Days (Monday – Saturday)</option>
+                {DAYS_OF_WEEK.map((day) => (
+                  <option key={day} value={day}>
+                    {day}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <div className="md:col-span-5">
-            <label
-              htmlFor="schedule-category-filter"
-              className="block text-xs font-semibold uppercase tracking-wider text-[#BDBDBD]"
-            >
-              Filter by Class Type
-            </label>
-            <select
-              id="schedule-category-filter"
-              value={selectedCategory}
-              onChange={(e) =>
-                setSelectedCategory(e.target.value as ClassCategory | 'All')
-              }
-              className="mt-2 min-h-[44px] w-full rounded-lg border border-[#303030] bg-[#0D0D0D] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#FF8500] focus:outline-none"
-            >
-              <option value="All">All Class Types</option>
-              {CLASS_CATEGORIES.map((category) => (
-                <option key={category} value={category}>
-                  {category}
-                </option>
-              ))}
-            </select>
-          </div>
+            <div className="md:col-span-3">
+              <span className="block text-xs font-semibold uppercase tracking-wider text-[#BDBDBD]">
+                Session Window
+              </span>
+              <div className="mt-2 grid grid-cols-3 gap-1.5">
+                {(['All', 'Morning', 'Evening'] as const).map((period) => (
+                  <button
+                    key={period}
+                    type="button"
+                    onClick={() => setSelectedPeriod(period)}
+                    className={`inline-flex min-h-[44px] items-center justify-center gap-1 rounded-lg px-2 text-xs font-semibold transition-colors cursor-pointer ${
+                      selectedPeriod === period
+                        ? 'bg-[#FF5722] text-white'
+                        : 'border border-[#333333] bg-[#101010] text-[#BDBDBD] hover:text-white'
+                    }`}
+                  >
+                    {period === 'Morning' && <Sun className="h-3.5 w-3.5" aria-hidden="true" />}
+                    {period === 'Evening' && <Sunset className="h-3.5 w-3.5" aria-hidden="true" />}
+                    <span>{period}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
 
-          <div className="md:col-span-2">
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-[#303030] bg-[#0D0D0D] px-3 py-2 text-xs font-semibold text-[#F5F5F5] hover:border-[#FF8500] hover:text-[#FF8500] cursor-pointer"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Reset</span>
-            </button>
+            <div className="md:col-span-3">
+              <label
+                htmlFor="schedule-category-filter"
+                className="block text-xs font-semibold uppercase tracking-wider text-[#BDBDBD]"
+              >
+                Program / Class Type
+              </label>
+              <select
+                id="schedule-category-filter"
+                value={selectedCategory}
+                onChange={(e) =>
+                  setSelectedCategory(e.target.value as ClassCategory | 'All')
+                }
+                className="mt-2 min-h-[44px] w-full rounded-lg border border-[#333333] bg-[#101010] px-3 py-2 text-sm text-white focus:border-[#FF5722] focus:outline-none"
+              >
+                <option value="All">All Class Types</option>
+                {CLASS_CATEGORIES.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="md:col-span-2">
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-[#333333] bg-[#101010] px-3 py-2 text-xs font-semibold text-white hover:border-[#FF5722] hover:text-[#FF8A00] cursor-pointer"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Reset</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Quick Category Pills/Tabs */}
-        <div className="mt-4 flex flex-wrap gap-2" aria-label="Quick class category filter">
-          <button
-            type="button"
-            onClick={() => setSelectedCategory('All')}
-            className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-              selectedCategory === 'All'
-                ? 'bg-[#FF8500] text-[#0D0D0D]'
-                : 'border border-[#303030] bg-[#171717] text-[#BDBDBD] hover:text-[#F5F5F5]'
-            }`}
-          >
-            All ({SAMPLE_CLASS_SCHEDULE.length})
-          </button>
-          {CLASS_CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setSelectedCategory(cat)}
-              className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                selectedCategory === cat
-                  ? 'bg-[#FF8500] text-[#0D0D0D]'
-                  : 'border border-[#303030] bg-[#171717] text-[#BDBDBD] hover:text-[#F5F5F5]'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-
-        {/* MOBILE TIMETABLE VIEW (Day Selector + Vertically Stacked Cards) */}
+        {/* MOBILE TIMETABLE VIEW */}
         <div className="mt-8 md:hidden">
           <div
             role="tablist"
@@ -192,8 +187,8 @@ export function SchedulePage({ onNavigate }: SchedulePageProps) {
                   onClick={() => setMobileDay(day)}
                   className={`min-h-[44px] shrink-0 rounded-xl px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                     mobileDay === day
-                      ? 'bg-[#FF8500] text-[#0D0D0D]'
-                      : 'border border-[#303030] bg-[#171717] text-[#F5F5F5]'
+                      ? 'bg-[#FF5722] text-white'
+                      : 'border border-[#333333] bg-[#181818] text-white'
                   }`}
                 >
                   {day.slice(0, 3)} ({count})
@@ -204,14 +199,14 @@ export function SchedulePage({ onNavigate }: SchedulePageProps) {
 
           <div className="mt-4 space-y-4">
             {mobileDaySessions.length === 0 ? (
-              <div className="rounded-2xl border border-[#303030] bg-[#171717] p-6 text-center">
-                <p className="text-sm font-medium text-[#F5F5F5]">
+              <div className="rounded-2xl border border-[#333333] bg-[#181818] p-6 text-center">
+                <p className="text-sm font-medium text-white">
                   No classes match your current filters for {mobileDay}.
                 </p>
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="mt-3 inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#FF8500] px-4 py-2 text-xs font-bold text-[#0D0D0D] cursor-pointer"
+                  className="mt-3 inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#FF5722] px-4 py-2 text-xs font-bold text-white cursor-pointer"
                 >
                   Show All Classes
                 </button>
@@ -220,39 +215,39 @@ export function SchedulePage({ onNavigate }: SchedulePageProps) {
               mobileDaySessions.map((session) => (
                 <article
                   key={session.id}
-                  className="rounded-2xl border border-[#303030] bg-[#171717] p-5"
+                  className="rounded-2xl border border-[#333333] bg-[#202020] p-5"
                 >
-                  <div className="flex items-center justify-between gap-2 text-xs text-[#FFAA00]">
-                    <span className="font-semibold">{session.category}</span>
-                    <span className="tabular-nums">
-                      {session.day} · {session.time}
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-semibold text-[#FF8A00]">
+                      {session.category} · {session.period}
+                    </span>
+                    <span className="rounded-full bg-[#FF5722]/15 px-2.5 py-0.5 font-semibold text-[#FF5722]">
+                      {session.availability}
                     </span>
                   </div>
-                  <h2 className="mt-1.5 text-lg font-bold text-[#F5F5F5]">
-                    {session.className}
-                  </h2>
+                  <h2 className="mt-1.5 text-lg font-bold text-white">{session.className}</h2>
                   <div className="mt-3 space-y-1.5 text-xs text-[#BDBDBD]">
                     <div className="flex items-center gap-2">
-                      <User className="h-3.5 w-3.5 text-[#FF8500]" aria-hidden="true" />
+                      <User className="h-3.5 w-3.5 text-[#FF5722]" aria-hidden="true" />
                       <span>{session.trainerName}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Clock className="h-3.5 w-3.5 text-[#FF8500]" aria-hidden="true" />
+                      <Clock className="h-3.5 w-3.5 text-[#FF5722]" aria-hidden="true" />
                       <span className="tabular-nums">
                         {session.time} · {session.duration} · {session.intensity}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <MapPin className="h-3.5 w-3.5 text-[#FF8500]" aria-hidden="true" />
+                      <MapPin className="h-3.5 w-3.5 text-[#FF5722]" aria-hidden="true" />
                       <span>{session.branchName}</span>
                     </div>
                   </div>
                   <button
                     type="button"
-                    onClick={() => bookSession(session.className, session.branchName)}
-                    className="mt-4 min-h-[44px] w-full rounded-full bg-[#FF8500] px-4 py-2.5 text-sm font-bold text-[#0D0D0D] hover:bg-[#FFAA00] cursor-pointer"
+                    onClick={() => onOpenBookModal(session.className)}
+                    className="mt-4 min-h-[44px] w-full rounded-full bg-gradient-to-r from-[#FF5722] to-[#FF8A00] px-4 py-2.5 text-sm font-bold text-white hover:brightness-110 cursor-pointer"
                   >
-                    Book Class / Trial
+                    Book a Class
                   </button>
                 </article>
               ))
@@ -260,20 +255,17 @@ export function SchedulePage({ onNavigate }: SchedulePageProps) {
           </div>
         </div>
 
-        {/* DESKTOP WEEKLY TIMETABLE VIEW (Monday to Sunday) */}
+        {/* DESKTOP WEEKLY TIMETABLE VIEW */}
         <div className="mt-10 hidden md:block">
           {filteredSessions.length === 0 ? (
-            <div className="rounded-2xl border border-[#303030] bg-[#171717] p-10 text-center">
-              <p className="text-base font-semibold text-[#F5F5F5]">
-                No classes match the selected location and category filters.
-              </p>
-              <p className="mt-1 text-sm text-[#BDBDBD]">
-                Reset filters to inspect the full Monday–Sunday schedule.
+            <div className="rounded-2xl border border-[#333333] bg-[#181818] p-10 text-center">
+              <p className="text-base font-semibold text-white">
+                No classes match the selected filters.
               </p>
               <button
                 type="button"
                 onClick={resetFilters}
-                className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#FF8500] px-6 py-2.5 text-sm font-bold text-[#0D0D0D] hover:bg-[#FFAA00] cursor-pointer"
+                className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#FF5722] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#FF8A00] cursor-pointer"
               >
                 Reset Schedule Filters
               </button>
@@ -287,10 +279,10 @@ export function SchedulePage({ onNavigate }: SchedulePageProps) {
                   <section
                     key={day}
                     aria-label={`${day} classes`}
-                    className="overflow-hidden rounded-2xl border border-[#303030] bg-[#171717]"
+                    className="overflow-hidden rounded-2xl border border-[#333333] bg-[#181818]"
                   >
-                    <div className="flex items-center justify-between border-b border-[#303030] bg-[#0D0D0D]/70 px-6 py-3.5">
-                      <h2 className="font-display text-2xl font-bold tracking-wide text-[#F5F5F5]">
+                    <div className="flex items-center justify-between border-b border-[#333333] bg-[#202020] px-6 py-3.5">
+                      <h2 className="font-display text-2xl font-bold tracking-wide text-white">
                         {day}
                       </h2>
                       <span className="text-xs font-medium text-[#BDBDBD] tabular-nums">
@@ -299,50 +291,54 @@ export function SchedulePage({ onNavigate }: SchedulePageProps) {
                       </span>
                     </div>
 
-                    <div className="divide-y divide-[#303030]">
+                    <div className="divide-y divide-[#333333]">
                       {daySessions.map((session) => (
                         <div
                           key={session.id}
-                          className="grid grid-cols-12 items-center gap-4 px-6 py-4 transition-colors hover:bg-[#0D0D0D]/50"
+                          className="grid grid-cols-12 items-center gap-4 px-6 py-4 transition-colors hover:bg-[#202020]/70"
                         >
                           <div className="col-span-2">
-                            <div className="text-sm font-bold text-[#FFAA00] tabular-nums">
+                            <div className="text-sm font-bold text-[#FF8A00] tabular-nums">
                               {session.time}
                             </div>
                             <div className="text-xs text-[#BDBDBD] tabular-nums">
-                              {session.duration}
+                              {session.period} · {session.duration}
                             </div>
                           </div>
 
                           <div className="col-span-4">
-                            <div className="text-xs font-semibold uppercase tracking-wider text-[#FF8500]">
+                            <div className="text-xs font-semibold uppercase tracking-wider text-[#FF5722]">
                               {session.category}
                             </div>
-                            <div className="mt-0.5 text-base font-bold text-[#F5F5F5]">
+                            <div className="mt-0.5 text-base font-bold text-white">
                               {session.className}
                             </div>
                           </div>
 
                           <div className="col-span-2 text-xs text-[#BDBDBD]">
-                            <div className="font-medium text-[#F5F5F5]">
-                              {session.trainerName}
-                            </div>
+                            <div className="font-medium text-white">{session.trainerName}</div>
                             <div className="mt-0.5">{session.intensity}</div>
                           </div>
 
-                          <div className="col-span-2 text-xs text-[#BDBDBD]">
-                            {session.branchName}
+                          <div className="col-span-2">
+                            <span
+                              className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+                                session.availability === 'Available'
+                                  ? 'bg-[#FF5722]/15 text-[#FF8A00]'
+                                  : 'bg-amber-500/15 text-amber-300'
+                              }`}
+                            >
+                              {session.availability}
+                            </span>
                           </div>
 
                           <div className="col-span-2 flex justify-end">
                             <button
                               type="button"
-                              onClick={() =>
-                                bookSession(session.className, session.branchName)
-                              }
-                              className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-[#FF8500] px-4 py-2 text-xs font-bold text-[#0D0D0D] whitespace-nowrap hover:bg-[#FFAA00] cursor-pointer"
+                              onClick={() => onOpenBookModal(session.className)}
+                              className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-gradient-to-r from-[#FF5722] to-[#FF8A00] px-4 py-2 text-xs font-bold text-white whitespace-nowrap hover:brightness-110 cursor-pointer"
                             >
-                              Book Class
+                              Book a Class
                             </button>
                           </div>
                         </div>

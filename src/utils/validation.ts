@@ -10,7 +10,6 @@ export function isValidEmail(email: string): boolean {
 export function isValidMobile(mobile: string): boolean {
   const trimmed = mobile.trim();
   if (!trimmed || trimmed.length > 24) return false;
-  // Allow optional +country code, spaces, hyphens, parentheses; require 10 to 13 digits
   if (!/^[+\d\s()-]+$/.test(trimmed)) return false;
   const digits = trimmed.replace(/\D/g, '');
   if (digits.length === 10) {
@@ -40,9 +39,9 @@ export function validateBookingForm(
   }
 
   if (!values.mobile.trim()) {
-    errors.mobile = 'Mobile number is required.';
+    errors.mobile = 'Phone number is required.';
   } else if (!isValidMobile(values.mobile)) {
-    errors.mobile = 'Enter a valid 10-digit mobile number (e.g. +91 98765 43210).';
+    errors.mobile = 'Enter a valid 10-digit phone number (e.g. +91 8023634512).';
   }
 
   if (!values.preferredLocation.trim()) {
@@ -50,7 +49,7 @@ export function validateBookingForm(
   }
 
   if (!values.interestedProgram.trim()) {
-    errors.interestedProgram = 'Please choose a fitness program.';
+    errors.interestedProgram = 'Please choose a training program.';
   }
 
   if (!values.preferredDate.trim()) {
@@ -62,7 +61,7 @@ export function validateBookingForm(
   }
 
   if (
-    values.bookingType !== 'Free 7-Day Trial' &&
+    values.bookingType !== 'Free Trial' &&
     values.bookingType !== 'Personal Training Consultation'
   ) {
     errors.bookingType = 'Please choose a valid booking type.';
@@ -81,7 +80,7 @@ export function validateContactForm(
   const errors: Partial<Record<keyof ContactFormValues, string>> = {};
 
   if (!values.name.trim() || values.name.trim().length < 2) {
-    errors.name = 'Please enter your name.';
+    errors.name = 'Please enter your full name.';
   }
 
   if (!values.email.trim()) {
@@ -96,8 +95,8 @@ export function validateContactForm(
     errors.phone = 'Please enter a valid 10-digit phone number.';
   }
 
-  if (!values.subject.trim() || values.subject.trim().length < 3) {
-    errors.subject = 'Please enter a short subject.';
+  if (!values.preferredLocation.trim()) {
+    errors.preferredLocation = 'Please select a preferred location.';
   }
 
   if (!values.message.trim() || values.message.trim().length < 10) {

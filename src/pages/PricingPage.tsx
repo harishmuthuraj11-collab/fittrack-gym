@@ -2,36 +2,37 @@ import { CalendarCheck, Check, Info } from 'lucide-react';
 import {
   MEMBERSHIP_COMPARISON_ROWS,
   MEMBERSHIP_PLANS,
-} from '../data/fittrackData.ts';
-import type { PageRoute } from '../types/fittrack.ts';
+} from '@/data/fittrackData.ts';
+import type { PageRoute } from '@/types/fittrack.ts';
 
 interface PricingPageProps {
   onNavigate: (path: PageRoute, query?: string) => void;
+  onOpenBookModal: (program?: string) => void;
 }
 
-export function PricingPage({ onNavigate }: PricingPageProps) {
+export function PricingPage({ onNavigate, onOpenBookModal }: PricingPageProps) {
   return (
-    <div className="bg-[#0D0D0D] py-14 sm:py-20">
+    <div className="bg-[#101010] py-14 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-3xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#FF8500]">
-            Membership Plans
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#FF8A00]">
+            Membership &amp; Pricing
           </p>
-          <h1 className="mt-2 font-display text-4xl font-bold tracking-tight text-[#F5F5F5] sm:text-5xl">
-            Compare FitTrack Membership Tiers
+          <h1 className="mt-2 font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">
+            Basic, Premium &amp; Elite Membership Plans
           </h1>
           <p className="mt-3 text-base leading-relaxed text-[#BDBDBD]">
-            Choose between Basic, Premium, and Elite access levels—or experience the studio
-            first with a Free 7-Day Gym Trial.
+            Choose the training level that fits your goals—or experience FitTrack first with a
+            Free Trial at our Avinashi Road studio.
           </p>
         </div>
 
-        <div className="mt-6 flex items-start gap-3 rounded-xl border border-[#303030] bg-[#171717] p-4 text-xs leading-relaxed text-[#BDBDBD]">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#FFAA00]" aria-hidden="true" />
+        <div className="mt-6 flex items-start gap-3 rounded-xl border border-[#333333] bg-[#181818] p-4 text-xs leading-relaxed text-[#BDBDBD]">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#FF8A00]" aria-hidden="true" />
           <span>
-            <strong className="text-[#F5F5F5]">Pricing &amp; Commercial Terms Notice:</strong>{' '}
-            Monthly fees, included session counts, and branch terms displayed below use
-            configurable placeholders pending final confirmation by FitTrack management.
+            <strong className="text-white">Transparent Monthly Membership Tiers:</strong>{' '}
+            Compare Basic (₹800/month), Premium (₹1,200/month), and Elite (₹1,800/month)
+            plans below, or start with a Free Trial at our Coimbatore studio.
           </span>
         </div>
 
@@ -43,33 +44,37 @@ export function PricingPage({ onNavigate }: PricingPageProps) {
               aria-label={`${plan.name} Membership Plan`}
               className={`flex flex-col justify-between rounded-2xl border p-6 sm:p-8 ${
                 plan.recommended
-                  ? 'border-[#FF8500] bg-[#171717]'
-                  : 'border-[#303030] bg-[#171717]/80'
+                  ? 'border-[#FF5722] bg-[#202020] shadow-xl shadow-[#FF5722]/10'
+                  : 'border-[#333333] bg-[#181818]'
               }`}
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="font-display text-3xl font-bold tracking-wide text-[#F5F5F5]">
+                  <h2 className="font-display text-3xl font-bold tracking-wide text-white">
                     {plan.name}
                   </h2>
                   {plan.recommended && (
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#FF8500]">
-                      Recommended
+                    <span className="rounded-full bg-[#FF5722]/15 px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-[#FF5722]">
+                      Most Suitable
                     </span>
                   )}
                 </div>
 
-                <div className="mt-4 text-2xl font-bold text-[#FFAA00] tabular-nums">
+                <div className="mt-4 text-2xl font-bold text-[#FF8A00] tabular-nums">
                   {plan.pricePlaceholder}
                 </div>
                 <p className="mt-1 text-xs text-[#BDBDBD]">{plan.billingNote}</p>
                 <p className="mt-4 text-sm leading-relaxed text-[#BDBDBD]">{plan.summary}</p>
 
-                <ul className="mt-6 space-y-3 text-sm text-[#F5F5F5]">
+                <div className="mt-4 rounded-xl border border-[#333333] bg-[#101010] px-3.5 py-2.5 text-xs text-white">
+                  <strong className="text-[#FF8A00]">Access:</strong> {plan.trainingAccess}
+                </div>
+
+                <ul className="mt-6 space-y-3 text-sm text-white">
                   {plan.features.map((feature) => (
                     <li key={feature} className="flex items-start gap-2.5">
                       <Check
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[#FF8500]"
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[#FF5722]"
                         aria-hidden="true"
                       />
                       <span>{feature}</span>
@@ -81,26 +86,24 @@ export function PricingPage({ onNavigate }: PricingPageProps) {
               <div className="mt-8 space-y-2.5">
                 <button
                   type="button"
-                  onClick={() =>
-                    onNavigate(
-                      '/book-trial',
-                      `?program=${encodeURIComponent(plan.name + ' Membership Trial')}`
-                    )
-                  }
-                  className={`min-h-[46px] w-full rounded-full px-5 py-2.5 text-sm font-bold transition-colors cursor-pointer ${
+                  onClick={() => onOpenBookModal(`${plan.name} Membership Trial`)}
+                  className={`min-h-[46px] w-full rounded-full px-5 py-2.5 text-sm font-bold transition-all cursor-pointer ${
                     plan.recommended
-                      ? 'bg-[#FF8500] text-[#0D0D0D] hover:bg-[#FFAA00]'
-                      : 'border border-[#303030] bg-[#0D0D0D] text-[#F5F5F5] hover:border-[#FF8500] hover:text-[#FF8500]'
+                      ? 'bg-gradient-to-r from-[#FF5722] to-[#FF8A00] text-white hover:brightness-110'
+                      : 'border border-[#333333] bg-[#101010] text-white hover:border-[#FF5722] hover:text-[#FF8A00]'
                   }`}
                 >
-                  {plan.ctaLabel}
+                  Book Free Trial
                 </button>
                 <button
                   type="button"
                   onClick={() =>
-                    onNavigate('/contact', `?subject=${encodeURIComponent(plan.name + ' Plan Enquiry')}`)
+                    onNavigate(
+                      '/contact',
+                      `?subject=${encodeURIComponent(plan.name + ' Plan Enquiry')}`
+                    )
                   }
-                  className="min-h-[40px] w-full rounded-full px-4 py-2 text-xs font-semibold text-[#BDBDBD] hover:text-[#FF8500] cursor-pointer"
+                  className="min-h-[40px] w-full rounded-full px-4 py-2 text-xs font-semibold text-[#BDBDBD] hover:text-[#FF8A00] cursor-pointer"
                 >
                   Ask About {plan.name} Details
                 </button>
@@ -110,37 +113,37 @@ export function PricingPage({ onNavigate }: PricingPageProps) {
         </div>
 
         {/* Feature Comparison Table */}
-        <div className="mt-14 overflow-hidden rounded-2xl border border-[#303030] bg-[#171717]">
-          <div className="border-b border-[#303030] px-6 py-4">
-            <h2 className="font-display text-2xl font-bold text-[#F5F5F5]">
+        <div className="mt-14 overflow-hidden rounded-2xl border border-[#333333] bg-[#181818]">
+          <div className="border-b border-[#333333] px-6 py-4">
+            <h2 className="font-display text-2xl font-bold text-white">
               Membership Feature Comparison
             </h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">
-              <thead className="border-b border-[#303030] bg-[#0D0D0D] text-xs uppercase tracking-wider text-[#BDBDBD]">
+              <thead className="border-b border-[#333333] bg-[#101010] text-xs uppercase tracking-wider text-[#BDBDBD]">
                 <tr>
                   <th scope="col" className="px-6 py-4 font-semibold">
-                    Benefit / Feature
+                    Benefit / Access
                   </th>
-                  <th scope="col" className="px-6 py-4 font-semibold text-[#F5F5F5]">
-                    Basic
+                  <th scope="col" className="px-6 py-4 font-semibold text-white">
+                    Basic (₹800/mo)
                   </th>
-                  <th scope="col" className="px-6 py-4 font-semibold text-[#FF8500]">
-                    Premium (Recommended)
+                  <th scope="col" className="px-6 py-4 font-semibold text-[#FF5722]">
+                    Premium (₹1,200/mo · Featured)
                   </th>
-                  <th scope="col" className="px-6 py-4 font-semibold text-[#F5F5F5]">
-                    Elite
+                  <th scope="col" className="px-6 py-4 font-semibold text-white">
+                    Elite (₹1,800/mo)
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#303030]">
+              <tbody className="divide-y divide-[#333333]">
                 {MEMBERSHIP_COMPARISON_ROWS.map((row) => (
-                  <tr key={row.feature} className="hover:bg-[#0D0D0D]/40">
-                    <td className="px-6 py-4 font-medium text-[#F5F5F5]">{row.feature}</td>
-                    <td className="px-6 py-4 text-[#BDBDBD]">{row.basic}</td>
-                    <td className="px-6 py-4 font-semibold text-[#FFAA00]">{row.premium}</td>
-                    <td className="px-6 py-4 text-[#BDBDBD]">{row.elite}</td>
+                  <tr key={row.feature} className="hover:bg-[#202020]/60">
+                    <td className="px-6 py-4 font-medium text-white">{row.feature}</td>
+                    <td className="px-6 py-4 text-[#BDBDBD]">{row.selfGuided}</td>
+                    <td className="px-6 py-4 font-semibold text-[#FF8A00]">{row.coached}</td>
+                    <td className="px-6 py-4 text-[#BDBDBD]">{row.performance}</td>
                   </tr>
                 ))}
               </tbody>
@@ -148,21 +151,21 @@ export function PricingPage({ onNavigate }: PricingPageProps) {
           </div>
         </div>
 
-        <div className="mt-12 rounded-2xl border border-[#303030] bg-[#171717] p-6 text-center sm:p-8">
-          <h2 className="font-display text-3xl font-bold text-[#F5F5F5]">
-            Not Sure Which Tier Fits Best?
+        <div className="mt-12 rounded-2xl border border-[#333333] bg-[#202020] p-6 text-center sm:p-8">
+          <h2 className="font-display text-3xl font-bold text-white">
+            Not Sure Which Plan Fits Best?
           </h2>
           <p className="mx-auto mt-2 max-w-xl text-sm text-[#BDBDBD]">
-            Experience FitTrack for 7 days at zero cost and speak with our coaching team in
-            person before choosing a plan.
+            Book a Free Trial to tour the Avinashi Road studio, test the FitTrack Member App,
+            and speak with our coaching team before choosing a plan.
           </p>
           <button
             type="button"
-            onClick={() => onNavigate('/book-trial')}
-            className="mt-5 inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#FF8500] px-7 py-3 text-sm font-bold text-[#0D0D0D] hover:bg-[#FFAA00] cursor-pointer"
+            onClick={() => onOpenBookModal()}
+            className="mt-5 inline-flex min-h-[46px] items-center gap-2 rounded-full bg-gradient-to-r from-[#FF5722] to-[#FF8A00] px-7 py-3 text-sm font-bold text-white hover:brightness-110 cursor-pointer"
           >
             <CalendarCheck className="h-4 w-4" aria-hidden="true" />
-            <span>Claim Free 7-Day Trial</span>
+            <span>Book Free Trial</span>
           </button>
         </div>
       </div>

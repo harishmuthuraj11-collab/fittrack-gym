@@ -101,7 +101,7 @@ export function StaffPortalPage() {
 
   if (checkingStatus) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center bg-[#0D0D0D] text-sm text-[#BDBDBD]">
+      <div className="flex min-h-[60vh] items-center justify-center bg-[#101010] text-sm text-[#BDBDBD]">
         Checking studio staff authentication status...
       </div>
     );
@@ -121,14 +121,14 @@ export function StaffPortalPage() {
   }
 
   return (
-    <div className="bg-[#0D0D0D] py-12 sm:py-16">
+    <div className="bg-[#101010] py-12 sm:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
-        <div className="flex flex-col justify-between gap-4 border-b border-[#303030] pb-6 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-4 border-b border-[#333333] pb-6 sm:flex-row sm:items-center">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#FF8500]">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#FF8A00]">
               Studio Operations · Lead Notification Workflow
             </p>
-            <h1 className="mt-1 font-display text-3xl font-bold text-[#F5F5F5] sm:text-4xl">
+            <h1 className="mt-1 font-display text-3xl font-bold text-white sm:text-4xl">
               Incoming Trials, Consultations &amp; Inquiries
             </h1>
             <p className="mt-1 text-xs text-[#BDBDBD]">Signed in as {staffEmail}</p>
@@ -315,6 +315,7 @@ export function StaffPortalPage() {
                       <div className="text-base font-bold text-[#F5F5F5]">{inq.subject}</div>
                       <div className="text-xs text-[#BDBDBD]">
                         {inq.name} · {inq.phone} · {inq.email}
+                        {inq.preferredLocation ? ` · ${inq.preferredLocation}` : ''}
                       </div>
                       <p className="text-sm text-[#F5F5F5]/90">{inq.message}</p>
                     </div>

@@ -144,7 +144,7 @@ export async function createApp(options: { useVite?: boolean; serveStatic?: bool
       bookingType:
         body.bookingType === 'Personal Training Consultation'
           ? ('Personal Training Consultation' as const)
-          : ('Free 7-Day Trial' as const),
+          : ('Free Trial' as const),
       message: String(body.message ?? ''),
     };
 
@@ -188,18 +188,21 @@ export async function createApp(options: { useVite?: boolean; serveStatic?: bool
     } catch (err) {
       console.error('Failed to save booking:', err);
       res.status(500).json({
-        error: 'We could not save your booking right now. Please call +91 98765 43210 or try again.',
+        error: 'We could not save your booking right now. Please call +91 8023634512 or try again.',
       });
     }
   }));
 
   app.post('/api/contact', asyncRoute(async (req, res) => {
     const body = req.body ?? {};
+    const preferredLocation = String(body.preferredLocation ?? '');
+    const rawSubject = String(body.subject ?? '').trim();
     const values = {
       name: String(body.name ?? ''),
       email: String(body.email ?? ''),
       phone: String(body.phone ?? ''),
-      subject: String(body.subject ?? ''),
+      preferredLocation,
+      subject: rawSubject || (preferredLocation ? `Studio Enquiry (${preferredLocation})` : 'Studio Enquiry'),
       message: String(body.message ?? ''),
     };
 
@@ -227,7 +230,7 @@ export async function createApp(options: { useVite?: boolean; serveStatic?: bool
     } catch (err) {
       console.error('Failed to save contact inquiry:', err);
       res.status(500).json({
-        error: 'Unable to send your message right now. Please email contact.fittrackgym@gmail.com.',
+        error: 'Unable to send your message right now. Please email fittrackgym@gmail.com.',
       });
     }
   }));

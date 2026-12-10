@@ -86,7 +86,10 @@ export function normalizeMobileDigits(mobile: string): string {
 
 export async function createLeadBooking(
   payload: BookingFormValues
-): Promise<{ duplicate: true; existingRef: string } | { duplicate: false; lead: LeadRecord; notification: AdminNotification }> {
+): Promise<
+  | { duplicate: true; existingRef: string }
+  | { duplicate: false; lead: LeadRecord; notification: AdminNotification }
+> {
   const normalizedEmail = payload.email.trim().toLowerCase();
   const normalizedPhone = normalizeMobileDigits(payload.mobile);
   const nowIso = new Date().toISOString();
@@ -110,7 +113,7 @@ export async function createLeadBooking(
     }
 
     const referenceCode = generateReferenceCode(
-      payload.bookingType === 'Free 7-Day Trial' ? 'FT-TRIAL' : 'FT-PT'
+      payload.bookingType === 'Free Trial' ? 'FT-TRIAL' : 'FT-PT'
     );
     const lead: LeadRecord = {
       id: crypto.randomUUID(),
@@ -131,9 +134,7 @@ export async function createLeadBooking(
     const notification: AdminNotification = {
       id: crypto.randomUUID(),
       type:
-        payload.bookingType === 'Free 7-Day Trial'
-          ? 'trial_booking'
-          : 'consultation_booking',
+        payload.bookingType === 'Free Trial' ? 'trial_booking' : 'consultation_booking',
       title: `New ${payload.bookingType}: ${lead.fullName}`,
       summary: `${lead.interestedProgram} at ${lead.preferredLocation} on ${lead.preferredDate} (${lead.preferredTime}) · ${lead.mobile}`,
       referenceCode,
@@ -163,7 +164,8 @@ export async function createContactInquiry(
       name: payload.name.trim(),
       email: payload.email.trim().toLowerCase(),
       phone: payload.phone.trim(),
-      subject: payload.subject.trim(),
+      preferredLocation: payload.preferredLocation.trim(),
+      subject: payload.subject.trim() || `Enquiry — ${payload.preferredLocation.trim()}`,
       message: payload.message.trim(),
     };
 
@@ -171,7 +173,7 @@ export async function createContactInquiry(
       id: crypto.randomUUID(),
       type: 'contact_inquiry',
       title: `New Contact Inquiry: ${inquiry.subject}`,
-      summary: `From ${inquiry.name} (${inquiry.phone} · ${inquiry.email})`,
+      summary: `From ${inquiry.name} (${inquiry.phone} · ${inquiry.email}) · ${inquiry.preferredLocation}`,
       referenceCode,
       createdAt: nowIso,
       read: false,

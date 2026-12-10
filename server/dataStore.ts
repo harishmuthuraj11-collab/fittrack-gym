@@ -35,6 +35,7 @@ interface InquiryRow {
   name: string;
   email: string;
   phone: string;
+  preferred_location?: string;
   subject: string;
   message: string;
 }
@@ -131,6 +132,7 @@ function mapInquiry(row: InquiryRow): ContactInquiryRecord {
     name: row.name,
     email: row.email,
     phone: row.phone,
+    preferredLocation: row.preferred_location ?? 'FitTrack Coimbatore – Avinashi Road',
     subject: row.subject,
     message: row.message,
   };
@@ -197,7 +199,7 @@ export async function createLeadBooking(
   const { data, error } = await getSupabaseClient().rpc('create_lead_booking', {
     p_payload: {
       referenceCode: fileStore.generateReferenceCode(
-        payload.bookingType === 'Free 7-Day Trial' ? 'FT-TRIAL' : 'FT-PT'
+        payload.bookingType === 'Free Trial' ? 'FT-TRIAL' : 'FT-PT'
       ),
       ...payload,
     },

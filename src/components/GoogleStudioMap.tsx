@@ -38,9 +38,7 @@ export function GoogleStudioMap({
   const lastFetchedKeyRef = useRef<string | null>(null);
   const requestIdRef = useRef(0);
 
-  const queryText = branch.isPlaceholder
-    ? 'Coimbatore, Tamil Nadu, India'
-    : 'Avinashi Road, Near Prozone Mall, Peelamedu, Coimbatore, Tamil Nadu 641004, India';
+  const queryText = 'No 20, Opp. Prozone Mall, Avinashi Road, Coimbatore 641002, India';
 
   const lookupBranchCoordinates = useCallback(async () => {
     if (!placesLib) return;
@@ -77,47 +75,44 @@ export function GoogleStudioMap({
       }
       setLookupError('Interactive map search is currently unavailable.');
     }
-  }, [branch.fullAddress, branch.id, branch.name, placesLib, queryText]);
+  }, [branch.fullAddress, branch.id, branch.name, placesLib]);
 
   useEffect(() => {
     void lookupBranchCoordinates();
   }, [lookupBranchCoordinates]);
 
-  const mapsFailed =
+  const useEmbedFallback =
     !apiKey ||
     loadingStatus === APILoadingStatus.FAILED ||
     loadingStatus === APILoadingStatus.AUTH_FAILURE ||
     Boolean(lookupError);
 
-  if (mapsFailed) {
+  if (useEmbedFallback) {
     return (
       <div
-        className={`flex flex-col justify-between rounded-xl border border-[#303030] bg-[#171717] p-5 ${heightClass}`}
+        className={`relative flex flex-col overflow-hidden rounded-2xl border border-[#333333] bg-[#181818] ${heightClass}`}
       >
-        <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#FF8500]">
-            <MapPin className="h-4 w-4" aria-hidden="true" />
-            <span>Studio Map Location</span>
+        <iframe
+          title={`Google Maps location for ${branch.name}`}
+          src={branch.mapsEmbedUrl}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          className="h-full w-full flex-1 border-0 grayscale-[20%] contrast-[1.05]"
+        />
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#333333] bg-[#202020] px-4 py-3">
+          <div className="min-w-0">
+            <div className="text-xs font-bold text-white">{branch.name}</div>
+            <div className="truncate text-xs text-[#BDBDBD]">{branch.fullAddress}</div>
           </div>
-          <h3 className="text-lg font-bold text-[#F5F5F5]">{branch.name}</h3>
-          <p className="text-sm leading-relaxed text-[#BDBDBD]">{branch.fullAddress}</p>
-          <p className="text-xs text-[#BDBDBD]">
-            {branch.isPlaceholder
-              ? 'Exact map coordinates will be pinned once this branch address is finalized.'
-              : 'Open interactive turn-by-turn directions directly in Google Maps.'}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3 pt-4">
           <a
             href={branch.mapsQueryUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#FF8500] px-5 py-2.5 text-sm font-semibold text-[#0D0D0D] hover:bg-[#FFAA00]"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#FF5722] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#FF8A00]"
           >
-            <Navigation className="h-4 w-4" aria-hidden="true" />
+            <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Get Directions</span>
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            <ExternalLink className="h-3 w-3" aria-hidden="true" />
           </a>
         </div>
       </div>
@@ -125,13 +120,13 @@ export function GoogleStudioMap({
   }
 
   return (
-    <div className={`relative w-full overflow-hidden rounded-xl border border-[#303030] ${heightClass}`}>
+    <div className={`relative w-full overflow-hidden rounded-2xl border border-[#333333] ${heightClass}`}>
       {resolved ? (
         <GoogleMap
           mapId="DEMO_MAP_ID"
           defaultCenter={{ lat: resolved.lat, lng: resolved.lng }}
           center={{ lat: resolved.lat, lng: resolved.lng }}
-          defaultZoom={branch.isPlaceholder ? 12 : 15}
+          defaultZoom={15}
           gestureHandling="cooperative"
           internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
           style={{ width: '100%', height: '100%' }}
@@ -142,7 +137,7 @@ export function GoogleStudioMap({
             onClick={() => setInfoOpen(true)}
             title={branch.name}
           >
-            <Pin background="#FF8500" borderColor="#0D0D0D" glyphColor="#0D0D0D" />
+            <Pin background="#FF5722" borderColor="#101010" glyphColor="#FFFFFF" />
           </AdvancedMarker>
           {infoOpen && marker && (
             <InfoWindow
@@ -150,14 +145,14 @@ export function GoogleStudioMap({
               maxWidth={260}
               onCloseClick={() => setInfoOpen(false)}
             >
-              <div className="p-1 text-[#0D0D0D]">
+              <div className="p-1 text-[#101010]">
                 <div className="text-sm font-bold">{branch.name}</div>
                 <p className="mt-1 text-xs text-neutral-700">{branch.fullAddress}</p>
                 <a
                   href={branch.mapsQueryUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-2 inline-block text-xs font-semibold text-[#FF8500] underline"
+                  className="mt-2 inline-block text-xs font-semibold text-[#FF5722] underline"
                 >
                   Open Directions
                 </a>
@@ -166,9 +161,9 @@ export function GoogleStudioMap({
           )}
         </GoogleMap>
       ) : (
-        <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#171717] px-6 text-center">
-          <MapPin className="h-6 w-6 animate-pulse text-[#FF8500]" aria-hidden="true" />
-          <p className="text-sm font-medium text-[#F5F5F5]">
+        <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#181818] px-6 text-center">
+          <MapPin className="h-6 w-6 animate-pulse text-[#FF5722]" aria-hidden="true" />
+          <p className="text-sm font-medium text-white">
             Loading interactive Google Map for {branch.name}...
           </p>
           <p className="max-w-md text-xs text-[#BDBDBD]">{branch.fullAddress}</p>

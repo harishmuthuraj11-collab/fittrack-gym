@@ -5,6 +5,7 @@ export type PageRoute =
   | '/schedule'
   | '/trainers'
   | '/pricing'
+  | '/app'
   | '/locations'
   | '/gallery'
   | '/testimonials'
@@ -18,18 +19,19 @@ export type DayOfWeek =
   | 'Wednesday'
   | 'Thursday'
   | 'Friday'
-  | 'Saturday'
-  | 'Sunday';
+  | 'Saturday';
+
+export type SessionPeriod = 'Morning' | 'Evening';
 
 export type ClassCategory =
-  | 'Yoga'
-  | 'HIIT'
   | 'Strength Training'
-  | 'Cardio'
-  | 'Functional Training'
-  | 'Group Fitness';
+  | 'Personal Training'
+  | 'HIIT'
+  | 'Weight Loss'
+  | 'Nutrition'
+  | 'Yoga';
 
-export type BookingType = 'Free 7-Day Trial' | 'Personal Training Consultation';
+export type BookingType = 'Free Trial' | 'Personal Training Consultation';
 
 export type LeadStatus = 'New' | 'Contacted' | 'Trial Scheduled' | 'Completed';
 
@@ -41,6 +43,7 @@ export interface FitnessProgram {
   shortDescription: string;
   fullDescription: string;
   focusAreas: string[];
+  duration: string;
   sessionFormat: string;
   image: string;
   imageAlt: string;
@@ -49,6 +52,7 @@ export interface FitnessProgram {
 export interface TrainerProfile {
   id: string;
   name: string;
+  designation: 'Gym Owner' | 'Gym Trainer' | 'Gym Coach' | 'Gym Receptionist';
   role: string;
   specialties: string[];
   certificationsNote: string;
@@ -64,6 +68,7 @@ export interface TrainerProfile {
 export interface ClassSession {
   id: string;
   day: DayOfWeek;
+  period: SessionPeriod;
   className: string;
   category: ClassCategory;
   trainerName: string;
@@ -72,15 +77,18 @@ export interface ClassSession {
   branchId: string;
   branchName: string;
   intensity: 'All Levels' | 'Moderate' | 'High Intensity';
+  availability: 'Available' | 'Limited Spots';
+  isPlaceholder: boolean;
 }
 
 export interface MembershipPlan {
-  id: 'basic' | 'premium' | 'elite';
-  name: 'BASIC' | 'PREMIUM' | 'ELITE';
+  id: 'self-guided' | 'coached' | 'performance';
+  name: 'Basic' | 'Premium' | 'Elite';
   pricePlaceholder: string;
   billingNote: string;
   summary: string;
   recommended?: boolean;
+  trainingAccess: string;
   features: string[];
   ctaLabel: string;
 }
@@ -93,6 +101,7 @@ export interface GymLocation {
   addressLines: string[];
   fullAddress: string;
   openingHours: string;
+  accessNotes: string;
   phone: string;
   email: string;
   mapsQueryUrl: string;
@@ -106,14 +115,17 @@ export interface TestimonialItem {
   memberName: string;
   programTag: string;
   branchName: string;
+  rating: number;
+  journeyHighlight: string;
   quote: string;
+  mediaType: 'quote' | 'video-placeholder';
   isPlaceholder: boolean;
 }
 
 export interface GalleryPhoto {
   id: string;
   title: string;
-  category: 'Strength Zone' | 'Cardio & Conditioning' | 'Functional Studio' | 'Equipment';
+  category: 'Strength Zone' | 'Coaching Floor' | 'Conditioning & Mobility' | 'App & Nutrition';
   caption: string;
   image: string;
   imageAlt: string;
@@ -135,6 +147,7 @@ export interface ContactFormValues {
   name: string;
   email: string;
   phone: string;
+  preferredLocation: string;
   subject: string;
   message: string;
 }

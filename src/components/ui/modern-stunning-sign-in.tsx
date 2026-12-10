@@ -63,17 +63,17 @@ export function ModernStunningSignIn({
   };
 
   return (
-    <div className="relative flex min-h-[75vh] w-full flex-col items-center justify-center overflow-hidden bg-[#0D0D0D] px-4 py-12">
-      <div className="relative z-10 w-full max-w-md rounded-3xl border border-[#303030] bg-[#171717] p-8 shadow-2xl">
+    <div className="relative flex min-h-[75vh] w-full flex-col items-center justify-center overflow-hidden bg-[#101010] px-4 py-12">
+      <div className="relative z-10 w-full max-w-md rounded-3xl border border-[#333333] bg-[#181818] p-8 shadow-2xl">
         <div className="mb-6 flex flex-col items-center text-center">
-          <div className="mb-4 flex items-center justify-center rounded-2xl border border-[#303030] bg-[#0D0D0D] p-3">
+          <div className="mb-4 flex items-center justify-center rounded-2xl border border-[#333333] bg-[#101010] p-3">
             <img
               src={BRAND_ASSETS.emblemLogo}
               alt="FitTrack Gym & Personal Training Studio Logo"
-              className="h-14 w-auto object-contain"
+              className="h-14 w-auto object-contain mix-blend-lighten"
             />
           </div>
-          <h1 className="font-display text-3xl font-bold tracking-tight text-[#F5F5F5]">
+          <h1 className="font-display text-3xl font-bold tracking-tight text-white">
             {mode === 'setup' ? 'Claim Staff Portal Access' : 'FitTrack Staff Portal'}
           </h1>
           <p className="mt-2 text-xs leading-relaxed text-[#BDBDBD]">
@@ -155,7 +155,7 @@ export function ModernStunningSignIn({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="mt-2 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[#FF8500] px-5 py-2.5 text-sm font-bold text-[#0D0D0D] transition-colors hover:bg-[#FFAA00] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+            className="mt-2 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#FF5722] to-[#FF8A00] px-5 py-2.5 text-sm font-bold text-white transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
           >
             {isSubmitting ? (
               <>
@@ -171,8 +171,8 @@ export function ModernStunningSignIn({
           </button>
         </form>
 
-        <p className="mt-6 border-t border-[#303030] pt-4 text-center text-xs text-[#BDBDBD]">
-          Studio members: please use the separate <strong className="text-[#F5F5F5]">MoveGuru</strong> app for member account services.
+        <p className="mt-6 border-t border-[#333333] pt-4 text-center text-xs text-[#BDBDBD]">
+          Studio members: please use the <strong className="text-white">FitTrack Member App</strong> for workout logs and performance tracking.
         </p>
       </div>
     </div>

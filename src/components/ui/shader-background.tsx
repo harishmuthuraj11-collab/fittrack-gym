@@ -27,10 +27,10 @@ const FRAGMENT_SHADER_SOURCE = `
 
   void main() {
     vec2 uv = gl_FragCoord.xy / u_resolution.xy;
-    vec3 obsidian = vec3(0.051, 0.051, 0.051);
-    vec3 charcoal = vec3(0.090, 0.090, 0.090);
-    vec3 ember = vec3(1.0, 0.522, 0.0);
-    vec3 amber = vec3(1.0, 0.667, 0.0);
+    vec3 obsidian = vec3(0.063, 0.063, 0.063);
+    vec3 charcoal = vec3(0.094, 0.094, 0.094);
+    vec3 ember = vec3(1.0, 0.341, 0.133);
+    vec3 amber = vec3(1.0, 0.541, 0.0);
 
     float ribbon1 = exp(-abs(uv.y - (0.38 + wave(uv, 3.2, 0.35, 0.4))) * 14.0);
     float ribbon2 = exp(-abs(uv.y - (0.62 + wave(uv, 2.4, -0.25, 1.9))) * 18.0);
@@ -194,7 +194,7 @@ export function ShaderBackground({
       <div
         aria-hidden="true"
         className={cn(
-          'pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_75%_40%,rgba(255,133,0,0.14),rgba(23,23,23,0.4)_45%,rgba(13,13,13,1)_85%)]',
+          'pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_75%_40%,rgba(255,87,34,0.16),rgba(24,24,24,0.45)_45%,rgba(16,16,16,1)_85%)]',
           className
         )}
       />

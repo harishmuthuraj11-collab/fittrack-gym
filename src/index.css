@@ -1,22 +1,33 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Barlow Condensed", sans-serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Barlow Condensed", "Poppins", sans-serif;
+  --font-heading: "Poppins", "Inter", sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", monospace;
-  --color-obsidian: #0d0d0d;
-  --color-charcoal: #171717;
-  --color-ember: #ff8500;
-  --color-amber-glow: #ffaa00;
-  --color-border-dark: #303030;
+  --color-obsidian: #101010;
+  --color-charcoal: #181818;
+  --color-card-surface: #202020;
+  --color-ember: #ff5722;
+  --color-amber-glow: #ff8a00;
+  --color-border-dark: #333333;
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #bdbdbd;
 }
 
 @layer base {
   html {
-    background-color: #0d0d0d;
-    color: #f5f5f5;
+    background-color: #101010;
+    color: #ffffff;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: #101010;
+    color: #ffffff;
+    overflow-x: clip;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -35,6 +46,10 @@
 
 .font-display {
   font-family: var(--font-display);
+}
+
+.font-heading {
+  font-family: var(--font-heading);
 }
 
 .tabular-nums {
